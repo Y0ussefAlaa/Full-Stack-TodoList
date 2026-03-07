@@ -4,7 +4,7 @@ export interface IUserRegister {
   password: string;
 }
 export interface IUserLogin {
-  email: string;
+  identifier: string;
   password: string;
 }
 
@@ -13,6 +13,11 @@ export interface IRegisterFormInputs {
   label: string;
   name: keyof IUserRegister;
   type: string;
+  validation: {
+    required?: string;
+    minlength?: number;
+    pattern?: RegExp;
+  };
 }
 
 export interface ILoginFormInputs {
@@ -20,4 +25,20 @@ export interface ILoginFormInputs {
   label: string;
   name: keyof IUserLogin;
   type: string;
+  validation: {
+    required?: string;
+    minlength?: number;
+    pattern?: RegExp;
+  };
+}
+
+export interface IErrorMessage {
+  error: {
+    details?: {
+      error: {
+        message: string;
+      }[];
+    };
+    message: string;
+  };
 }

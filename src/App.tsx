@@ -1,11 +1,12 @@
+import { RouterProvider } from "react-router-dom";
 import "./App.css";
-import Login from "./Pages/Login";
 import { Toaster } from "react-hot-toast";
-// import Register from "./Pages/Register";
+import router from "./routes";
 function App() {
   return (
     <>
-      <Login />
+      <RouterProvider router={router} />
+
       <Toaster
         toastOptions={{
           duration: 2000,

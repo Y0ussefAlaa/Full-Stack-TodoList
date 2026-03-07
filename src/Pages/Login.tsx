@@ -1,65 +1,87 @@
 import Input from "../components/Input";
 import Button from "../components/Button";
-import { Fragment, useState, type ChangeEvent, type SubmitEvent } from "react";
+import { Fragment, useState } from "react";
 import { LoginFormInputs } from "../data";
 import toast from "react-hot-toast";
-import type { IUserLogin } from "../interfaces";
+// import LinkMessage from "../components/LinkMessage";
+import { Link } from "react-router-dom";
+import ErrorMessage from "../components/ErrorMessage";
+import { useForm, type SubmitHandler } from "react-hook-form";
+import { yupResolver } from "@hookform/resolvers/yup";
+import { loginSchema } from "../validation";
+import axiosInstance from "../config/axios.config";
+import type { AxiosError } from "axios";
+import type { IErrorMessage } from "../interfaces";
 
 const Login = () => {
-  // ** STATES-----------------
-  const [user, setUser] = useState<IUserLogin>({
-    email: "",
-    password: "",
-  });
-  // ** Handlers-----------------
-  const onChangeHandler = (e: ChangeEvent<HTMLInputElement>) => {
-    const { value, name } = e.target;
-    setUser({ ...user, [name]: value });
+  type Inputs = {
+    identifier: string;
+    password: string;
   };
 
-  const submitHandler = (e: SubmitEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const localData = localStorage.getItem("user");
-    const userData = localData ? JSON.parse(localData) : null;
+  // ** STATES-----------------
 
-    const canLogin =
-      user.email === userData.email && user.password === userData.password
-        ? true
-        : false;
+  const [isLoading, setIsLoading] = useState(false);
 
-    if (canLogin)
-      toast("Login Success", {
-        style: {
-          color: "white",
-          padding: "16px",
-          background: "green",
-        },
-      });
-    else
-      toast("Email or Password Wrong", {
-        style: {
-          color: "white",
-          padding: "16px",
-          background: "red",
-        },
-      });
+  // ** Handlers-----------------
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<Inputs>({ resolver: yupResolver(loginSchema) });
+  const onSubmit: SubmitHandler<Inputs> = async (data) => {
+    setIsLoading(true);
+    try {
+      const { status, data: resData } = await axiosInstance.post(
+        "/auth/local",
+        data,
+      );
+      // console.log(res);
+      if (status === 200) {
+        toast.success(
+          "Login Success you will navigate to home after 2 seconds",
+          {
+            style: {
+              background: "green",
+              color: "white",
+            },
+          },
+        );
+        localStorage.setItem("loggedInUser", JSON.stringify(resData));
+
+        setTimeout(() => {
+          location.replace("/");
+        }, 2000);
+      }
+    } catch (error) {
+      const errorObj = error as AxiosError<IErrorMessage>;
+      toast.error(`${errorObj.response?.data.error.message}`);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   // ** RENDERS-----------------
-  const formInputs = LoginFormInputs.map((input) => (
-    <Fragment key={input.id}>
-      <label htmlFor={input.name}>{input.label}</label>
-      <div>
-        <Input
-          name={input.name}
-          type={input.type}
-          id={input.name}
-          value={user[input.name]} // ** To do
-          onChange={(e) => onChangeHandler(e)}
-        />
-      </div>
-    </Fragment>
-  ));
+  const formInputs = LoginFormInputs.map(
+    ({ id, name, label, validation, type }) => (
+      <Fragment key={id}>
+        <label htmlFor={name}>{label}</label>
+        <div>
+          <Input
+            {...register(name, validation)}
+            type={type}
+            id={name}
+            // value={user[input.name] ?? ""}
+            // onChange={(e) => onChangeHandler(e)}
+          />
+          {errors[name as keyof Inputs] && (
+            <ErrorMessage msg={errors[name as keyof Inputs]?.message} />
+          )}
+        </div>
+      </Fragment>
+    ),
+  );
   return (
     <div
       className="parent w-screen flex justify-center items-center"
@@ -67,13 +89,21 @@ const Login = () => {
     >
       <form
         className="flex flex-col align-middle justify-center bg-white h-auto space-y-2 rounded-xl p-5 w-100"
-        onSubmit={submitHandler}
+        onSubmit={handleSubmit(onSubmit)}
       >
         <h1 className="text-center font-bold text-4xl mb-7">Login</h1>
         {formInputs}
-        <Button className="bg-indigo-600 hover:bg-indigo-300 mt-4 text-xl">
-          Login
+        <Button
+          className="bg-indigo-600 hover:bg-indigo-300 mt-4 text-xl"
+          isLoading={isLoading}
+        >
+          {isLoading ? "Loading" : "Login"}
         </Button>
+        <h1 className="font-bold text-center text-lg mt-3">
+          <Link to="/register" className="text-indigo-800 ms-1">
+            Register
+          </Link>
+        </h1>
       </form>
     </div>
   );
