@@ -5,6 +5,7 @@ interface IProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   width?: "w-full" | "w-fit";
   children: ReactNode;
   isLoading?: boolean;
+  type?: "submit" | "reset" | "button";
 }
 
 const Button = ({
@@ -12,14 +13,16 @@ const Button = ({
   children,
   width = "w-full",
   isLoading,
+  type,
   ...rest
 }: IProps) => {
   return (
     <button
-      className={`  p-2 rounded-md cursor-pointer disabled:cursor-not-allowed tezt-white
+      className={`  p-2 rounded-md cursor-pointer disabled:cursor-not-allowed text-white
         ${className} ${width} `}
       {...rest}
       disabled={isLoading}
+      type={type}
     >
       <div className="flex space-x-1 justify-center items-center">
         {isLoading ? (
