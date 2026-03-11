@@ -9,6 +9,7 @@ import TodoList from "../Pages/TodoList";
 import ProtectedRoute from "../components/ProtectedRoute";
 import Layout from "../components/Layouts/Layout";
 import ErrorHandler from "../components/error/ErrorHandler";
+import Todos from "../Pages/Todos";
 
 const LoggedInUser = localStorage.getItem("loggedInUser");
 const userData = LoggedInUser ? JSON.parse(LoggedInUser) : null;
@@ -22,6 +23,14 @@ const router = createBrowserRouter(
           element={
             <ProtectedRoute isLogedIn={userData?.jwt} redirectPath="/login">
               <TodoList />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/todolist"
+          element={
+            <ProtectedRoute isLogedIn={userData?.jwt} redirectPath="/login">
+              <Todos />
             </ProtectedRoute>
           }
         />
